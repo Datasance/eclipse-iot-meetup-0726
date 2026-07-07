@@ -1,0 +1,43 @@
+---
+apiVersion: iofog.org/v3
+kind: Application
+metadata:
+  name: wasm
+spec:
+  microservices:
+    - name: spin-test
+      agent:
+        name: ops-b
+      images:
+        registry: 1
+        amd64: ghcr.io/spinframework/containerd-shim-spin/examples/spin-rust-hello:latest
+        arm64: ghcr.io/spinframework/containerd-shim-spin/examples/spin-rust-hello:latest
+      container:
+        rootHostAccess: false
+        runAsUser: ''
+        platform: wasi/wasm
+        runtime: spin
+        cdiDevices: []
+        ports:
+          - internal: 80
+            external: 8084
+            protocol: tcp
+        commands:
+          - "/"
+    - name: wasm2
+      agent:
+        name: ops-b
+      images:
+        registry: 1
+        amd64: ghcr.io/containerd/runwasi/wasi-demo-app:latest
+        arm64: ghcr.io/containerd/runwasi/wasi-demo-app:latest
+      container:
+        rootHostAccess: false
+        runAsUser: ''
+        platform: wasi/wasm
+        runtime: edgelet-wasmtime
+        cdiDevices: []
+        ports:
+          - internal: 8080
+            external: 8085
+            protocol: tcp

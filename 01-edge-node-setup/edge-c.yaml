@@ -42,19 +42,21 @@ spec:
     # gpsDevice: "/dev/gnss"
     # pruningFrequency: 24
     # edgeGuardFrequency: 60
-    # upstreamRouters:
-    #   - default-router
-    # upstreamNatsServers:
-    #   - default-nats-hub
-    # routerConfig:
-    #   routerMode: edge
-    #   messagingPort: 5671
-    # natsConfig:
-    #   natsMode: leaf
-    #   natsServerPort: 4222
-    #   natsLeafPort: 7422
-    #   # natsClusterPort: 6222
-    #   natsMqttPort: 8883
-    #   natsHttpPort: 8222
-    #   jsStorageSize: 10G
-    #   jsMemoryStoreSize: 1G
+    upstreamRouters:
+      - default-router
+      - ops-b
+    upstreamNatsServers:
+      - default-nats-hub
+      - ops-b
+    routerConfig:
+      routerMode: edge
+      messagingPort: 5671
+    natsConfig:
+      natsMode: leaf
+      natsServerPort: 4222
+      natsLeafPort: 7422
+      # natsClusterPort: 6222
+      natsMqttPort: 8883
+      natsHttpPort: 8222
+      jsStorageSize: 10G
+      jsMemoryStoreSize: 1G

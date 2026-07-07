@@ -1,6 +1,6 @@
 # Runbook step 14 - create Service bridge for snapshot-service on ops-b
 # Presenter: http://router.default.svc.bridge.local:<snapshot-bridge-port>/latest
-# Tag consuming agents with: service.datasance.com/tag: pot-edge-patterns
+# Tag consuming agents with: service.iofog.org/tag: iot-meetup
 # iofogctl deploy -f 03-tutorial/steps/14-service-snapshot.yaml
 # After deploy: runbook step 15 - iofogctl describe service snapshot-service (note bridgePort)
 apiVersion: iofog.org/v3
@@ -8,7 +8,7 @@ kind: Service
 metadata:
   name: snapshot-service
   tags:
-    - pot-edge-patterns
+    - iot-meetup
 spec:
   type: microservice
   resource: vision-inspection/snapshot-service

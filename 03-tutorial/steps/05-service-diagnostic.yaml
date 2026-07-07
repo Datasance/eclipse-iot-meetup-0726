@@ -1,6 +1,6 @@
 # Runbook step 6 - create Service bridge for diagnostic-service on site-a
 # Consumer: alert-dashboard on ops-b via DIAGNOSTIC_URL (configured in step 8)
-# Tag ops-b agent: service.datasance.com/tag: pot-edge-patterns
+# Tag ops-b agent: service.iofog.org/tag: iot-meetup
 # iofogctl deploy -f 03-tutorial/steps/05-service-diagnostic.yaml
 # After deploy: runbook step 7 - iofogctl describe service diagnostic-service (note bridgePort)
 apiVersion: iofog.org/v3
@@ -8,9 +8,11 @@ kind: Service
 metadata:
   name: diagnostic-service
   tags:
-    - pot-edge-patterns
+    - iot-meetup
 spec:
   type: microservice
   resource: production-monitoring/diagnostic-service
-  targetPort: 8081
+  targetPort: 8080
   defaultBridge: default-router
+  # k8sType: LoadBalancer
+  # servicePort: 8080
