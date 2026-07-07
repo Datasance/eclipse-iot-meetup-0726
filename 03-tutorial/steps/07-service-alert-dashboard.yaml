@@ -1,0 +1,16 @@
+# Runbook step 9 - create Service bridge for alert-dashboard on ops-b
+# Presenter browser: http://router.default.svc.bridge.local:<dashboard-bridge-port>
+# Tag consuming agents with: service.datasance.com/tag: pot-edge-patterns
+# iofogctl deploy -f 03-tutorial/steps/07-service-alert-dashboard.yaml
+# After deploy: iofogctl describe service alert-dashboard (note bridgePort for browser)
+apiVersion: iofog.org/v3
+kind: Service
+metadata:
+  name: alert-dashboard
+  tags:
+    - pot-edge-patterns
+spec:
+  type: microservice
+  resource: operations-center/alert-dashboard
+  targetPort: 8082
+  defaultBridge: default-router

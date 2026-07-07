@@ -1,0 +1,40 @@
+---
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: iot-meetup-app
+spec:
+  natsConfig:
+    natsAccess: false
+  microservices:
+    - name: test
+      natsConfig:
+        natsAccess: false
+      agent:
+        name: ops-b
+      images:
+        registry: 1
+        amd64: docker.io/library/alpine:3.19
+        arm64: docker.io/library/alpine:3.19
+        riscv64: docker.io/library/alpine:3.19
+        arm: docker.io/library/alpine:3.19
+      container:
+        hostNetworkMode: false
+        isPrivileged: false
+        extraHosts: []
+        env:
+          - key: USERNAME
+            valueFromSecret: iot-meetup-secret/username
+          - key: PASSWORD
+            valueFromSecret: iot-meetup-secret/password
+          - key: CONFIG_URL
+            valueFromConfigMap: iot-meetup-configmap/url
+        volumes:
+          - hostDestination: iot-meetup-accounts-configmap
+            containerDestination: /data
+            accessMode: rw
+            type: volumeMount
+        commands:
+          - /bin/sh
+          - -lc
+          - sleep 14000

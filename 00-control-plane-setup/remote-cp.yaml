@@ -1,0 +1,113 @@
+apiVersion: iofog.org/v3
+kind: ControlPlane
+metadata:
+  name: iofog
+spec:
+  # endpoint: https://controller.example.com  # if you have multi controller setup, you can use this to connect to the controller via loadbalancer ip
+  ca: <replace-me>  # base64-encoded-ca-for-controller-certificate if CA is self-signed or private.
+  iofogUser:
+    name: <replace-me>
+    surname: <replace-me>
+    email: <replace-me>
+    password: "<replace-me>"
+  controller:
+    publicUrl: https://<replace-me>:51121
+    consoleUrl: https://<replace-me>:80
+    logLevel: info
+    package:
+      image: ghcr.io/eclipse-iofog/controller:3.8.0
+  auth:
+    mode: embedded
+    insecureAllowHttp: false
+    # insecureAllowBootstrapLog: false
+    # issuerUrl: https://x/realms/datasance
+    # client:
+    #   id: pot-controller
+    #   secret: 
+    bootstrap:
+      username: admin
+      password: "<replace-me>"
+  systemMicroservices:
+    router:
+      amd64: ghcr.io/eclipse-iofog/router:3.8.0
+      arm64: ghcr.io/eclipse-iofog/router:3.8.0
+      riscv64: ghcr.io/eclipse-iofog/router:3.8.0
+      arm: ghcr.io/eclipse-iofog/router:3.8.0
+    nats:
+      amd64: ghcr.io/eclipse-iofog/nats:2.14.3
+      arm64: ghcr.io/eclipse-iofog/nats:2.14.3
+      riscv64: ghcr.io/eclipse-iofog/nats:2.14.3
+      arm: ghcr.io/eclipse-iofog/nats:2.14.3
+  # routerSiteCA:
+  #   tlsCert: <add-base64-encoded-cert-if-you-want-custom-ca>
+  #   tlsKey: <add-base64-encoded-key-if-you-want-custom-ca>
+  # routerLocalCA:
+  #   tlsCert: <add-base64-encoded-cert-if-you-want-custom-ca>
+  #   tlsKey: <add-base64-encoded-key-if-you-want-custom-ca>
+  # natsSiteCA:
+  #   tlsCert: <add-base64-encoded-cert-if-you-want-custom-ca>
+  #   tlsKey: <add-base64-encoded-key-if-you-want-custom-ca>
+  # natsLocalCA:
+  #   tlsCert: <add-base64-encoded-cert-if-you-want-custom-ca>
+  #   tlsKey: <add-base64-encoded-key-if-you-want-custom-ca>
+  tls:
+    cert: <replace-me>
+    key: <replace-me>
+    ca: <replace-me>
+  nats:
+    enabled: true
+  # events:
+  #   auditEnabled: true
+  #   retentionDays: 14
+  #   cleanupInterval: 86400
+  #   captureIpAddress: true
+  controllers:
+    - name: controller-1
+      host: <replace-me>
+      ssh:
+        user: <replace-me>
+        keyFile: <replace-me>
+        port: 22
+      systemAgent:
+        package:
+          version: v1.0.0
+          # wasm:
+          #   spin:
+          #     url: https://github.com/spinframework/containerd-shim-spin/releases/download/v0.25.1/containerd-shim-spin-v2-linux-aarch64.tar.gz
+          #   edgelet-wasmtime:
+          #     url: https://github.com/Datasance/containerd-shim-edgelet/releases/download/v0.1.0/containerd-shim-edgelet-wasm-v2-aarch64-linux-gnu.tar.gz
+        config:
+          host: <replace-me>
+          arch: <replace-me>
+          containerEngine: edgelet
+          deploymentType: native
+          networkInterface: dynamic
+    # - name: controller-2
+    #   host: <replace-me>
+    #   ssh:
+    #     user: <replace-me>
+    #     keyFile: <replace-me>
+    #     port: 22
+    #   systemAgent:
+    #     package:
+    #       version: v1.0.0
+    #       wasm:
+    #         spin:
+    #           url: https://github.com/spinframework/containerd-shim-spin/releases/download/v0.25.1/containerd-shim-spin-v2-linux-aarch64.tar.gz
+    #         edgelet-wasmtime:
+    #           url: https://github.com/Datasance/containerd-shim-edgelet/releases/download/v0.1.0/containerd-shim-edgelet-wasm-v2-aarch64-linux-gnu.tar.gz
+    #     config:
+    #       host: <replace-me>
+    #       arch: <replace-me>
+    #       containerEngine: edgelet
+    #       deploymentType: native
+    #       networkInterface: dynamic
+  # database: # Uncomment this section if you want to use a database and have multi controller setup
+  #   provider: postgres
+  #   user: <replace-me>
+  #   host: <replace-me>
+  #   port: 5432
+  #   password: <replace-me>
+  #   databaseName: <replace-me>
+  #   ssl: false # true if you want to use SSL
+  #   # ca: <base64-encoded-ca-for-database>

@@ -1,0 +1,77 @@
+# Runbook step 13 - deploy vision-inspection application (multi-agent)
+# Ideal: frame-generator @ site-a, object-detector @ edge-c, snapshot-service @ ops-b
+# Single-node fallback: override all agent.name values to your sole agent (e.g. site-a)
+# Two-node fallback: object-detector → site-a; snapshot-service stays on ops-b or moves to site-a
+# iofogctl deploy -f 03-tutorial/steps/13-application-vision-inspection.yaml
+apiVersion: iofog.org/v3
+kind: Application
+metadata:
+  name: vision-inspection
+spec:
+  natsConfig:
+    natsAccess: true
+    natsRule: vision-inspection-local
+  microservices:
+    - name: frame-generator
+      agent:
+        name: site-a # override for your ECN agent name
+      images:
+        registry: 1
+        amd64: ghcr.io/datasance/pot-edge-patterns/frame-generator:1.1.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/frame-generator:1.1.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/frame-generator:1.1.0
+        arm: ghcr.io/datasance/pot-edge-patterns/frame-generator:1.1.0
+      natsConfig:
+        natsAccess: true
+        natsRule: frame-publisher
+      container:
+        env:
+          - key: PUBLISH_INTERVAL
+            value: "2s"
+          - key: FRAMES_MODE
+            value: wafer
+          - key: LINE_ID
+            value: fab-01
+          - key: FRAMES_DATASET_DIR
+            value: /assets/wafers
+      schedule: 10
+
+    - name: object-detector
+      agent:
+        name: edge-c # override for your ECN agent name; 1–2 node fallback: site-a
+      images:
+        registry: 1
+        amd64: ghcr.io/datasance/pot-edge-patterns/object-detector:1.1.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/object-detector:1.1.0
+        # ONNX runtime - amd64/arm64 only; omit riscv64 and arm (armv7)
+      natsConfig:
+        natsAccess: true
+        natsRule: vision-detector
+      container:
+        env:
+          - key: LINE_ID
+            value: fab-01
+          - key: MODEL_PATH
+            value: /models/wafer-defect.onnx
+          - key: CLASSES_PATH
+            value: /config/wafer-classes.json
+      schedule: 20
+
+    - name: snapshot-service
+      agent:
+        name: ops-b # override for your ECN agent name; single-node fallback: site-a
+      images:
+        registry: 1
+        amd64: ghcr.io/datasance/pot-edge-patterns/snapshot-service:1.1.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/snapshot-service:1.1.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/snapshot-service:1.1.0
+        arm: ghcr.io/datasance/pot-edge-patterns/snapshot-service:1.1.0
+      natsConfig:
+        natsAccess: true
+        natsRule: snapshot-consumer
+      container:
+        ports:
+          - internal: 8080
+            protocol: tcp
+            external: 8083
+      schedule: 30

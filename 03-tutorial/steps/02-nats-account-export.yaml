@@ -1,0 +1,36 @@
+# Runbook step 2 - deploy NATS account export rule for production-monitoring
+# iofogctl deploy -f 03-tutorial/steps/02-nats-account-export.yaml
+apiVersion: iofog.org/v3
+kind: NatsAccountRule
+metadata:
+  name: production-monitoring-export
+spec:
+  description: Production site account - export live alerts, event journal, and fleet telemetry fan-in
+  maxConnections: -1
+  maxLeafNodeConnections: -1
+  maxData: -1
+  maxExports: -1
+  maxImports: -1
+  maxMsgPayload: -1
+  maxSubscriptions: -1
+  exportsAllowWildcards: true
+  memStorage: -1
+  diskStorage: -1
+  streams: -1
+  consumer: -1
+  maxAckPending: -1
+  memMaxStreamBytes: -1
+  diskMaxStreamBytes: -1
+  exports:
+    - name: live-alerts
+      subject: notify.alerts.>
+      type: stream
+      description: Cross-account live anomaly notifications
+    - name: event-journal
+      subject: journal.events.>
+      type: stream
+      description: JetStream journal replay path - stream JOURNAL_PRODUCTION
+    - name: fleet-telemetry
+      subject: telemetry.machine.>
+      type: stream
+      description: Read-only fleet telemetry fan-in for ops dashboard sparklines

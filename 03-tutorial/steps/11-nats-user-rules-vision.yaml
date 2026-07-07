@@ -1,0 +1,49 @@
+# Runbook step 11 - deploy NATS user rules for Phase 2 vision microservices
+# iofogctl deploy -f 03-tutorial/steps/11-nats-user-rules-vision.yaml
+---
+apiVersion: iofog.org/v3
+kind: NatsUserRule
+metadata:
+  name: frame-publisher
+spec:
+  description: frame-generator - publish wafer map metadata (in-account)
+  maxSubscriptions: -1
+  maxPayload: -1
+  maxData: -1
+  bearerToken: false
+  allowedConnectionTypes:
+    - STANDARD
+  pubAllow:
+    - vision.wafers.>
+---
+apiVersion: iofog.org/v3
+kind: NatsUserRule
+metadata:
+  name: vision-detector
+spec:
+  description: object-detector - subscribe wafer frames, publish inspections (in-account)
+  maxSubscriptions: -1
+  maxPayload: -1
+  maxData: -1
+  bearerToken: false
+  allowedConnectionTypes:
+    - STANDARD
+  pubAllow:
+    - vision.inspections.>
+  subAllow:
+    - vision.wafers.>
+---
+apiVersion: iofog.org/v3
+kind: NatsUserRule
+metadata:
+  name: snapshot-consumer
+spec:
+  description: snapshot-service - subscribe inspections for HTTP snapshot API (in-account)
+  maxSubscriptions: -1
+  maxPayload: -1
+  maxData: -1
+  bearerToken: false
+  allowedConnectionTypes:
+    - STANDARD
+  subAllow:
+    - vision.inspections.>

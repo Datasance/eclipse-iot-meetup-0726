@@ -1,0 +1,23 @@
+apiVersion: iofog.org/v3
+kind: RoleBinding
+metadata:
+  name: iot-meeting-binding
+roleRef:
+  kind: Role
+  name: iot-meeting-role
+  apiGroup: iofog.org/api/v3
+subjects:
+  # - kind: Group
+  #   name: platform-team
+  #   apiGroup: iofog.org/api/v3
+  # - kind: Group
+  #   name: devops-team
+  #   apiGroup: iofog.org/api/v3
+  # - kind: User
+  #   name: john.doe@example.com
+  #   apiGroup: iofog.org/api/v3
+  - kind: User
+    name: user@example.com
+  - kind: Group
+    name: iot-meeting-group
+

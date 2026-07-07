@@ -1,0 +1,89 @@
+# Runbook step 3 - deploy production-monitoring application on site-a
+# iofogctl deploy -f 03-tutorial/steps/03-application-production-monitoring.yaml
+# After deploy: runbook step 4 - iofogctl get nats-accounts (copy account public key for step 5)
+#
+# Presenter tip - replay a named fault segment at 5× speed (optional env on sensor-simulator):
+#   REPLAY_SEGMENT=fault-high-vibration-m002
+#   REPLAY_SPEED=5
+apiVersion: iofog.org/v3
+kind: Application
+metadata:
+  name: production-monitoring
+spec:
+  natsConfig:
+    natsAccess: true
+    natsRule: production-monitoring-export
+  microservices:
+    - name: sensor-simulator
+      agent:
+        name: site-a # override for your ECN agent name
+      images:
+        registry: 1
+        amd64: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.1.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.1.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.1.0
+        arm: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.1.0
+      natsConfig:
+        natsAccess: true
+        natsRule: sensor-publisher
+      container:
+        env:
+          - key: TELEMETRY_MODE
+            value: replay
+          - key: SITE_ID
+            value: plant-01
+          - key: REPLAY_CSV_PATH
+            value: /assets/manufacturing/replay.csv
+          - key: REPLAY_SEGMENTS_PATH
+            value: /assets/manufacturing/segments.json
+          - key: REPLAY_SPEED
+            value: "1"
+          - key: REPLAY_LOOP
+            value: "true"
+      schedule: 10
+
+    - name: smart-anomaly-detector
+      agent:
+        name: site-a # override for your ECN agent name
+      images:
+        registry: 1
+        amd64: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.1.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.1.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.1.0
+        arm: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.1.0
+      natsConfig:
+        natsAccess: true
+        natsRule: anomaly-processor
+      container:
+        env:
+          - key: SUBSCRIBE_SUBJECT
+            value: telemetry.machine.>
+          - key: TEMP_THRESHOLD
+            value: "90"
+          - key: VIBRATION_THRESHOLD
+            value: "10"
+          - key: ERROR_RATE_THRESHOLD
+            value: "15"
+          - key: JOURNAL_STREAM
+            value: JOURNAL_PRODUCTION
+          - key: DEBOUNCE_SEC
+            value: "30"
+      schedule: 20
+
+    - name: diagnostic-service
+      agent:
+        name: site-a # override for your ECN agent name
+      images:
+        registry: 1
+        amd64: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.1.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.1.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.1.0
+        arm: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.1.0
+      natsConfig:
+        natsAccess: false
+      container:
+        ports:
+          - internal: 8080
+            protocol: tcp
+            external: 8081
+      schedule: 30

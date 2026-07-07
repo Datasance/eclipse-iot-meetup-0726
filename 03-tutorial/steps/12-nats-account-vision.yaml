@@ -1,0 +1,22 @@
+# Runbook step 12 - deploy in-account NATS rule for vision-inspection (no export/import)
+# iofogctl deploy -f 03-tutorial/steps/12-nats-account-vision.yaml
+apiVersion: iofog.org/v3
+kind: NatsAccountRule
+metadata:
+  name: vision-inspection-local
+spec:
+  description: Vision inspection account - in-account pub/sub only
+  maxConnections: -1
+  maxData: -1
+  maxExports: -1
+  maxImports: -1
+  maxMsgPayload: -1
+  maxSubscriptions: -1
+  exportsAllowWildcards: true
+  memStorage: -1
+  diskStorage: -1
+  streams: -1
+  consumer: -1
+  maxAckPending: -1
+  memMaxStreamBytes: -1
+  diskMaxStreamBytes: -1

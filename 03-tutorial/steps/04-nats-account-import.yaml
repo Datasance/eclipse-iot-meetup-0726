@@ -1,0 +1,47 @@
+# Runbook step 5 - deploy NATS account import rule for operations-center
+# Prerequisite: runbook step 4 - iofogctl get nats-accounts after step 3 deploy
+# Replace <production-monitoring-account-id> with the production-monitoring account public key
+# iofogctl deploy -f 03-tutorial/steps/04-nats-account-import.yaml
+#
+# Fleet charts: fleet-telemetry import below + ops-viewer subAllow (step 1) +
+# TELEMETRY_SUBJECT on alert-dashboard (step 6).
+apiVersion: iofog.org/v3
+kind: NatsAccountRule
+metadata:
+  name: operations-center-import
+spec:
+  description: Operations center account - import alerts, journal, and fleet telemetry from production site
+  maxConnections: -1
+  maxLeafNodeConnections: -1
+  maxData: -1
+  maxExports: -1
+  maxImports: -1
+  maxMsgPayload: -1
+  maxSubscriptions: -1
+  exportsAllowWildcards: true
+  memStorage: -1
+  diskStorage: -1
+  streams: -1
+  consumer: -1
+  maxAckPending: -1
+  memMaxStreamBytes: -1
+  diskMaxStreamBytes: -1
+  imports:
+    - name: live-alerts
+      subject: notify.alerts.>
+      type: stream
+      account: <production-monitoring-account-id>
+      local_subject: notify.alerts.>
+      description: Imported live anomaly notifications
+    - name: event-journal
+      subject: journal.events.>
+      type: stream
+      account: <production-monitoring-account-id>
+      local_subject: journal.events.>
+      description: Imported JetStream journal - JOURNAL_PRODUCTION
+    - name: fleet-telemetry
+      subject: telemetry.machine.>
+      type: stream
+      account: <production-monitoring-account-id>
+      local_subject: telemetry.machine.>
+      description: Imported machine telemetry for fleet sparklines and status badges

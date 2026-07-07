@@ -1,0 +1,22 @@
+apiVersion: iofog.org/v3
+kind: CatalogItem
+metadata:
+  name: alpine-linux
+spec:
+  description: Alpine Linux
+  amd64: library/alpine:3.23
+  arm64: library/alpine:3.23
+  riscv64: library/alpine:3.23
+  arm: library/alpine:3.23
+  registry: 1
+
+---
+apiVersion: iofog.org/v3
+kind: CatalogItem
+metadata:
+  name: nodered
+spec:
+  description: Node-RED
+  arm64: nodered/node-red:5.0-debian
+  amd64: nodered/node-red:5.0-debian
+  registry: 1

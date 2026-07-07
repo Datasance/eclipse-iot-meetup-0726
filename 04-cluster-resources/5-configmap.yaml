@@ -1,0 +1,28 @@
+---
+apiVersion: datasance.com/v3
+kind: ConfigMap
+metadata:
+  name: iot-meetup-configmap
+spec:
+  immutable: false
+data:
+  url: test.com
+
+---
+apiVersion: datasance.com/v3
+kind: ConfigMap
+metadata:
+  name: iot-meetup-accounts-configmap
+spec:
+  immutable: false
+data:
+  accounts.conf: |
+    accounts: {
+      USERS: {
+        users: [
+          {user: iot-meetup-user, password: iot-meetup-password}
+        ],
+        jetstream: enabled
+      }
+    }
+      

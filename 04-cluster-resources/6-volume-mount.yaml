@@ -1,0 +1,24 @@
+---
+apiVersion: iofog.org/v3
+kind: VolumeMount
+metadata:
+  name: iot-meetup-secret
+spec:
+  secretName: iot-meetup-secret
+
+---
+apiVersion: iofog.org/v3
+kind: VolumeMount
+metadata:
+  name: iot-meetup-configmap
+spec:
+  configMapName: iot-meetup-configmap
+
+
+---
+apiVersion: iofog.org/v3
+kind: VolumeMount
+metadata:
+  name: iot-meetup-accounts-configmap
+spec:
+  configMapName: iot-meetup-accounts-configmap

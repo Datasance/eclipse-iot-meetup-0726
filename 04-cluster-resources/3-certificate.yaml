@@ -1,0 +1,23 @@
+apiVersion: iofog.org/v3
+kind: CertificateAuthority
+metadata:
+  name: iot-meetup-ca
+spec:
+  subject: iot-meetup-ca
+  expiration: 36
+  type: self-signed  # or direct or k8s-secret
+  # secretName: # secret namae 
+
+
+---
+apiVersion: iofog.org/v3
+kind: Certificate
+metadata:
+  name: iot-meetup-cert
+spec:
+  subject: "iofog"
+  hosts: "192.168.105.2, example.com"
+  expiration: 36
+  ca:
+    type: direct  # or self-signed or k8s-secret
+    secretName: iot-meetup-ca  # secret name

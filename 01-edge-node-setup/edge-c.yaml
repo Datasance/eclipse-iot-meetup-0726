@@ -1,0 +1,60 @@
+---
+apiVersion: iofog.org/v3
+kind: Agent
+metadata:
+  name: edge-c
+spec:
+  host: <replace-me>
+  ssh:
+    user: <replace-me>
+    keyFile: <replace-me>
+    port: 22
+  package:
+    version: v1.0.0
+    # wasm:
+    #   spin:
+    #     url: https://github.com/spinframework/containerd-shim-spin/releases/download/v0.25.1/containerd-shim-spin-v2-linux-x86_64.tar.gz
+    #   edgelet-wasmtime:
+    #     url: https://github.com/Datasance/containerd-shim-edgelet/releases/download/v0.1.0/containerd-shim-edgelet-wasm-v2-x86_64-linux-gnu.tar.gz
+  config:
+    # networkInterface: eth0
+    logLevel: info
+    archId: <replace-me>
+    containerEngine: edgelet
+    deploymentType: native
+    containerEngineUrl: unix:///run/edgelet/containerd.sock
+    diskLimit: 20
+    # diskDirectory: /var/lib/edgelet
+    # memoryLimit: 4097
+    # cpuLimit: 81
+    # logLimit: 11
+    # logDirectory: /var/log/edgelet
+    # logFileCount: 10
+    # statusFrequency: 10
+    # changeFrequency: 10
+    # deviceScanFrequency: 61
+    # availableDiskThreshold: 91
+    # bluetoothEnabled: true
+    # watchdogEnabled: true
+    # abstractedHardwareEnabled: true
+    # gpsMode: dynamic
+    # gpsScanFrequency: 30
+    # gpsDevice: "/dev/gnss"
+    # pruningFrequency: 24
+    # edgeGuardFrequency: 60
+    # upstreamRouters:
+    #   - default-router
+    # upstreamNatsServers:
+    #   - default-nats-hub
+    # routerConfig:
+    #   routerMode: edge
+    #   messagingPort: 5671
+    # natsConfig:
+    #   natsMode: leaf
+    #   natsServerPort: 4222
+    #   natsLeafPort: 7422
+    #   # natsClusterPort: 6222
+    #   natsMqttPort: 8883
+    #   natsHttpPort: 8222
+    #   jsStorageSize: 10G
+    #   jsMemoryStoreSize: 1G

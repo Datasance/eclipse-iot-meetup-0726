@@ -1,0 +1,12 @@
+apiVersion: iofog.org/v3
+kind: Role
+metadata:
+  name: iot-meeting-role
+rules:
+  - apiGroups: [""]
+    resources: ["microservices", "applications", "configmaps", "secrets", "fogs"]
+    verbs: ["get", "list", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["registries"]
+    verbs: ["get", "list"]
+

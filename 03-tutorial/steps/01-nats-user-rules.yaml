@@ -1,0 +1,59 @@
+# Runbook step 1 - deploy NATS user rules for Phase 1 microservices
+# iofogctl deploy -f 03-tutorial/steps/01-nats-user-rules.yaml
+---
+apiVersion: iofog.org/v3
+kind: NatsUserRule
+metadata:
+  name: sensor-publisher
+spec:
+  description: sensor-simulator - publish multi-metric machine telemetry (in-account)
+  maxSubscriptions: -1
+  maxPayload: 1048576
+  maxData: -1
+  bearerToken: false
+  allowedConnectionTypes:
+    - STANDARD
+  pubAllow:
+    - telemetry.machine.>
+---
+apiVersion: iofog.org/v3
+kind: NatsUserRule
+metadata:
+  name: anomaly-processor
+spec:
+  description: smart-anomaly-detector - subscribe telemetry, publish alerts and journal events
+  maxSubscriptions: -1
+  maxPayload: 1048576
+  maxData: -1
+  bearerToken: false
+  allowedConnectionTypes:
+    - STANDARD
+  pubAllow:
+    - notify.alerts.>
+    - journal.events.>
+    - "$JS.API.>"
+  subAllow:
+    - telemetry.machine.>
+    - "_INBOX.>"
+---
+apiVersion: iofog.org/v3
+kind: NatsUserRule
+metadata:
+  name: ops-viewer
+spec:
+  description: alert-dashboard - subscribe to imported alerts, journal, and fleet telemetry fan-in
+  maxSubscriptions: -1
+  maxPayload: 1048576
+  maxData: -1
+  bearerToken: false
+  allowedConnectionTypes:
+    - STANDARD
+  pubAllow:
+    - "$JS.API.>"
+    - "$JS.ACK.>"
+  subAllow:
+    - notify.alerts.>
+    - journal.events.>
+    - telemetry.machine.>
+    - "_INBOX.>"
+    - "$JS.ACK.>"

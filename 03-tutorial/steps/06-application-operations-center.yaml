@@ -1,0 +1,43 @@
+# Runbook step 8 - deploy operations-center application on ops-b
+# Prerequisite: runbook step 7 - iofogctl describe service diagnostic-service
+# Replace <diagnostic-bridge-port> with bridgePort from describe output
+# After step 14: replace <snapshot-bridge-port> from iofogctl describe service snapshot-service
+# iofogctl deploy -f 03-tutorial/steps/06-application-operations-center.yaml
+apiVersion: iofog.org/v3
+kind: Application
+metadata:
+  name: operations-center
+spec:
+  natsConfig:
+    natsAccess: true
+    natsRule: operations-center-import
+  microservices:
+    - name: alert-dashboard
+      agent:
+        name: ops-b # override for your ECN agent name
+      images:
+        registry: 1
+        amd64: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.1.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.1.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.1.0
+        arm: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.1.0
+      natsConfig:
+        natsAccess: true
+        natsRule: ops-viewer
+      container:
+        ports:
+          - internal: 8080
+            protocol: tcp
+            external: 8082
+            # Runbook step 10 - optional: set external port for direct agent IP browser access
+        env:
+          - key: DIAGNOSTIC_URL
+            value: http://router.default.svc.bridge.local:<diagnostic-bridge-port>
+          - key: SNAPSHOT_URL
+            value: http://router.default.svc.bridge.local:<snapshot-bridge-port>
+          - key: NATS_NOTIFY_SUBJECT
+            value: notify.alerts.>
+          - key: TELEMETRY_SUBJECT
+            value: telemetry.machine.>
+          - key: JOURNAL_STREAM
+            value: JOURNAL_PRODUCTION
