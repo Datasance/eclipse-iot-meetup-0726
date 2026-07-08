@@ -7,6 +7,7 @@ metadata:
 spec:
   description: Vision inspection account - in-account pub/sub only
   maxConnections: -1
+  maxLeafNodeConnections: -1
   maxData: -1
   maxExports: -1
   maxImports: -1
